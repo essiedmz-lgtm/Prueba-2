@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Mis pedidos",
+    "slug": "pedidos-costura",
+    "owner": "essied",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": { "package": "com.pedidos.costura" },
+    "extra": { "eas": { "projectId": "a51bb045-885e-4ae4-8f34-d3a991f56433" } }
+  }
+}
