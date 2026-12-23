@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis pedidos</title>
+<meta name="claude:search" content="Aplicación para un taller de costura: registra pedidos de clientes con tipo de arreglo, precio aproximado, urgencia y fecha de entrega. Estilo minimalista tipo Apple, con lista de pedidos, edición y marcado como terminado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pedidos">
+<meta name="theme-color" content="#0a84ff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--sub:#8e8e93;--line:#e5e5ea;--blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--line:#38383a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--sub:#8e8e93;--line:#38383a;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 120px}
+h1{font-size:34px;letter-spacing:-.5px;margin:12px 4px 4px}
+.sub{color:var(--sub);margin:0 4px 20px;font-size:15px}
+.card,.ncard{background:var(--card);border-radius:18px;padding:14px 14px 14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.05);animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.info{flex:1;min-width:0}
+.nm{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt{color:var(--sub);font-size:14px;margin-top:2px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;font-weight:600}
+.chip{padding:3px 9px;border-radius:20px;background:var(--bg);color:var(--sub)}
+.warn{background:rgba(255,159,10,.15);color:var(--orange)}
+.price{font-weight:700;font-size:17px}
+.done{opacity:.45}.done .nm{text-decoration:line-through}
+.sec{color:var(--sub);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin:22px 8px 8px}
+.more{position:relative}
+.more>button{border:0;background:var(--bg);color:var(--tx);width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
+.menu{position:absolute;right:0;top:40px;background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);min-width:190px;z-index:20;overflow:hidden;animation:pop .2s}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--tx);padding:13px 16px;font-size:16px;cursor:pointer}
+.menu button+button{border-top:1px solid var(--line)}
+#add,#nadd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:60px;width:210px;border:0;border-radius:30px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(10,132,255,.4);transition:all .55s cubic-bezier(.65,0,.25,1);display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:10;padding:0}
+#add .pl,#nadd .pl{font-size:30px;font-weight:300;line-height:1}
+#add .lb,#nadd .lb{max-width:150px;margin-left:8px;white-space:nowrap;transition:all .4s;overflow:hidden}
+#add.fab,#nadd.fab{left:calc(100% - 52px);top:calc(100% - 52px - env(safe-area-inset-bottom,0px));width:60px}
+#add.fab .lb,#nadd.fab .lb{max-width:0;margin:0;opacity:0}
+#add:active,#nadd:active{transform:translate(-50%,-50%) scale(.95)}
+.empty{position:fixed;left:0;right:0;top:calc(50% - 130px);text-align:center;color:var(--sub);font-size:15px;transition:opacity .3s}
+.empty b{display:block;font-size:56px;margin-bottom:6px}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+.shade.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.3,1);z-index:40}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0 0 14px;font-size:22px;text-align:center}
+label{display:block;font-size:13px;color:var(--sub);font-weight:600;margin:14px 6px 6px}
+input,select,textarea{width:100%;box-sizing:border-box;border:0;background:var(--card);color:var(--tx);border-radius:14px;padding:14px 16px;font-size:17px;font-family:inherit;appearance:none;-webkit-appearance:none;outline:none}
+input:focus,select:focus{box-shadow:0 0 0 2px var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--tx);padding:11px 0;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.seg button.on{color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.tot small{display:block;color:var(--sub);font-size:13px}
+.tot b{font-size:32px;letter-spacing:-1px}
+.ok{height:50px;padding:0 30px;border-radius:25px;border:0;background:var(--green);color:#fff;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(48,209,88,.4);transition:all .2s}
+.ok:disabled{background:var(--line);color:var(--sub);box-shadow:none}
+.ok:not(:disabled):active{transform:scale(.9)}
+.sel{width:100%;box-sizing:border-box;border:0;background:var(--card);color:var(--tx);border-radius:14px;padding:14px 16px;font-size:17px;font-family:inherit;text-align:left;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.sel span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sel .ph{color:var(--sub)}
+.sheet{max-height:92vh;overflow-y:auto}
+input[type=range]{background:none;padding:0;height:32px;accent-color:var(--blue)}
+.tall{max-height:82vh;overflow-y:auto;z-index:60}
+#shade2{z-index:55}
+.hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:12px}
+.hd h2{margin:0;font-size:19px}.hd button{border:0;background:var(--card);color:var(--blue);width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}
+.grp{background:var(--card);border-radius:14px;overflow:hidden}
+.r{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;color:var(--tx);padding:15px 16px;font-size:17px;text-align:left;cursor:pointer;font-family:inherit}
+.r+.r{border-top:1px solid var(--line)}.r:active{background:var(--bg)}
+.r span:first-child{flex:1}.rp{color:var(--sub);font-size:15px}.ch{color:var(--sub)}
+.stp{display:flex;gap:8px;align-items:center}
+.stp button.s{width:48px;height:48px;border-radius:50%;border:0;background:var(--card);color:var(--blue);font-size:24px;cursor:pointer;flex:none}
+.stp input{text-align:center;font-weight:600}
+.use{width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;padding:15px;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px}.top h1{margin:12px 4px 4px;flex:1}
+.nb{border:0;background:var(--card);width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--blue);margin-top:8px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:25;overflow:auto;opacity:0;visibility:hidden;transition:all .3s}.ov.on{opacity:1;visibility:visible}
+.ov .wrap{padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.nt{white-space:pre-wrap;word-break:break-word;font-size:16px}
+.x{border:0;background:var(--bg);color:var(--sub);width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+textarea{min-height:140px;resize:none}
+.mini{display:inline-flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:4px}
+.mini button{width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--blue);font-size:20px;cursor:pointer}
+.mini b{min-width:22px;text-align:center;font-size:17px}
+.price small{display:block;font-size:12px;color:var(--sub);font-weight:500;text-align:right}
+.pl2{display:flex;justify-content:space-between;gap:12px;padding:11px 0}.pl2+.pl2{border-top:1px solid var(--line)}
+.pl2.mut{color:var(--sub);font-size:15px}.pl2.bold{font-weight:700;font-size:18px}
+#prev h2,#abono h2,#nsheet h2{margin:0 0 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Mis pedidos</h1><button class="nb" id="ibtn" aria-label="Agregar a pantalla de inicio">📲</button><button class="nb" id="nbtn" aria-label="Notas">📝</button></div>
+  <p class="sub" id="sub"></p>
+  <div id="list"></div>
+</div>
+<div class="empty" id="empty"><b>🧵</b>Aún no hay pedidos</div>
+<button id="add"><span class="pl">+</span><span class="lb">Agregar pedido</span></button>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h2 id="ttl">Nuevo pedido</h2>
+  <label>Nombre del cliente</label>
+  <input id="name" placeholder="Ej. María Pérez" autocomplete="off">
+  <label>Número de prendas</label>
+  <div class="mini"><button data-c="-1" aria-label="Menos">−</button><b id="cnt">1</b><button data-c="1" aria-label="Más">+</button></div>
+  <div id="items"></div>
+  <label>Urgencia</label>
+  <div class="seg" id="seg"></div>
+  <label>Fecha de entrega</label>
+  <input type="date" id="date">
+  <div class="row">
+    <div class="tot"><small id="note">Precio aproximado</small><b id="total">$0</b></div>
+    <button class="ok" id="ok" disabled aria-label="Listo">Listo</button>
+  </div>
+</div>
+
+<div class="ov" id="notes"><div class="wrap"><div class="top"><button class="nb" id="nback" aria-label="Volver">‹</button><h1>Notas</h1></div><div id="nlist" style="margin-top:16px"></div></div><div class="empty" id="nempty"><b>📝</b>Aún no hay notas</div><button id="nadd"><span class="pl">+</span><span class="lb">Agregar nota</span></button></div>
+<div class="shade" id="shade3"></div>
+<div class="sheet" id="prev"><div class="grab"></div><div id="pv"></div><button class="use" data-close="1">Cerrar</button></div>
+<div class="sheet" id="abono"><div class="grab"></div><h2 style="text-align:center">Registrar abono</h2><div class="sub" id="abinfo" style="text-align:center"></div><label>Cantidad abonada</label><input id="abv" type="number" inputmode="numeric" step="500" min="0" placeholder="$0"><div class="row"><span></span><button class="ok" id="abok">Listo</button></div></div>
+<div class="sheet" id="nsheet"><div class="grab"></div><h2 style="text-align:center">Nota</h2><textarea id="ntx" placeholder="Escribe tu nota…"></textarea><div class="row"><span></span><button class="ok" id="nok" disabled>Listo</button></div></div>
+<div class="sheet" id="inst"><div class="grab"></div><h2 style="text-align:center;margin:0 0 12px">Agregar a la pantalla de inicio</h2><div id="inb"></div><button class="use" id="instbtn" style="display:none">Instalar ahora</button><button class="use" data-close="1" style="background:var(--card);color:var(--blue)">Cerrar</button></div>
+<div class="shade" id="shade2"></div>
+<div class="sheet tall" id="pick"><div class="grab"></div><div class="hd"><button id="back" aria-label="Atrás">‹</button><h2 id="ptl"></h2><span></span></div><div id="pbody"></div></div>
+<script>
+const CATS=[
+["Basta",[["Basta jeans","f",2500],["Basta pantalón palazo","f",3000],["Basta de tela deportiva","f",3000],["Basta de vestido (según ancho)","d",3000],["Basta original","f",3500],["Basta de cortina","d",3000],["Basta de falda","f",3500],["Basta a mano","d",3000]]],
+["Cambio de cierre",[["Cierre jeans","f",3000],["Cierre pantalón de tela","f",2500],["Cierre de casaca","d",4000],["Cierre de casaca (desde 5.000)","d",5000],["Cierre de polerón","d",3500],["Cierre de vestido invisible","f",3000],["Cierre de vestido básico","f",2000],["Cierre de mochila","d",5000],["Cierre de overol","f",3000],["Cierre de falda","d",1500]]],
+["Ajuste de cintura",[["Ajuste de cintura","c",[["Fácil",3500],["Intermedio",5000],["Difícil",6500]]]]],
+["Ajuste de pierna",[["Ajuste de pierna (sin basta)","c",[["Fácil",2500],["Difícil",4500]]],["Ajuste de pierna (con basta)","c",[["Fácil",3500],["Difícil",5500]]]]],
+["Repasar costura",[["Costura recta","d",1500],["Costura overlock","d",2000]]],
+["Ensanchar",[["Ensanchar","c",[["Fácil",4500],["Difícil",5500]]]]],
+["Confección de cortinas",[["Visillos (metro lineal)","m",2000],["Cortina gruesa (metro lineal)","m",2500]]],
+["Confección de mantel",[["Mantel (metro lineal)","m",1000],["Mantel rullet (metro lineal)","m",2000]]],
+["Confección de delantal",[["Delantal de trabajo (tipo parvularia)","d",16000]]],
+["Confección de pantalón",[["Pantalón deportivo con tela","d",19000],["Pantalón deportivo sin tela","d",10000],["Pantalón de sastre sin tela","f",20000]]],
+["Confección de polerón",[["Polerón con cierre","f",12000],["Polerón sin cierre","f",10000],["Polerón sin mangas","f",8000],["Polerón con gorro","f",15000],["Polerón sin gorro","f",13000]]],
+["Blazer",[["Blazer sin forro","f",20000],["Blazer largo corto","f",20000],["Blazer largo","f",25000]]],
+["Confección de vestido",[["Vestido","c",[["Fácil",16000],["Intermedio",20000],["Difícil",30000]]]]],
+["Confección de poleras",[["Polera normal","f",10000],["Polera sin mangas","f",8000]]],
+["Cambio de elástico",[["Cambio de elástico","c",[["Fácil",2000],["Intermedio",3000],["Difícil",4000]]]]],
+["Servicio de planchado",[["Planchado de blazer","f",4000],["Planchado de abrigo","f",5000],["Planchado universal","f",3000]]]];
+const URG=[["Baja","#30d158"],["Normal","#0a84ff"],["Alta","#ff9f0a"],["Máxima","#ff453a"]];
+const $=id=>document.getElementById(id);
+let orders=[],editId=null,urg=1,menuId=null,its=[null],pk={st:0};
+try{orders=JSON.parse(localStorage.getItem("pedidos2")||"[]")}catch(e){}
+orders=orders.map(o=>o.items?o:{...o,items:[{label:o.label,base:o.base,cat:""}]});
+function purge(){const lim=Date.now()-14*864e5;let ch=false;orders.forEach(o=>{if(o.paid&&!o.paidAt){o.paidAt=Date.now();ch=true}});const n=orders.length;orders=orders.filter(o=>!(o.paid&&o.paidAt&&o.paidAt<=lim));if(ch||orders.length!==n)save()}
+const save=()=>{try{localStorage.setItem("pedidos2",JSON.stringify(orders))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const calc=(b,u)=>Math.round(b*(u===3?1.3:1));
+const fmt=n=>"$"+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const fd=d=>d?new Date(d+"T00:00").toLocaleDateString("es",{weekday:"short",day:"numeric",month:"short"}):"Sin fecha";
+$("seg").innerHTML=URG.map((u,i)=>`<button data-i="${i}">${u[0]}</button>`).join("");
+
+function T(arr,u){const f=arr.filter(Boolean),sub=f.reduce((t,x)=>t+x.base,0),bs=f.filter(x=>x.cat==="Basta"),disc=bs.length>=3?Math.round(bs.reduce((t,x)=>t+x.base,0)*.05):0,m=[1,1,1.15,1.3][u],tot=Math.round((sub-disc)*m);return{sub,disc,tot,extra:tot-(sub-disc)}}
+function upd(){
+  document.querySelectorAll("#seg button").forEach((b,i)=>{b.classList.toggle("on",i===urg);b.style.background=i===urg?URG[i][1]:"none"});
+  $("cnt").textContent=its.length;
+  $("items").innerHTML=its.map((x,i)=>`<label>Prenda ${i+1} · tipo de arreglo</label><button class="sel" data-t="${i}">${x?`<span>${esc(x.label)}</span><span class="rp">${fmt(x.base)}</span>`:`<span class="ph">Selecciona un arreglo</span><span class="ch">›</span>`}</button>`).join("");
+  const t=T(its,urg);
+  $("total").textContent=fmt(t.tot);
+  $("note").textContent=["Precio aproximado",t.disc?"descuento 5% bastas −"+fmt(t.disc):"",urg===3?"+30% urgencia máxima":urg===2?"+15% urgencia alta":""].filter(Boolean).join(" · ");
+  $("ok").disabled=!($("name").value.trim()&&its.every(Boolean));
+}
+function openSheet(o){
+  editId=o?o.id:null;
+  $("ttl").textContent=o?"Editar pedido":"Nuevo pedido";
+  $("name").value=o?o.name:"";$("date").value=o?o.date:"";urg=o?o.urg:1;its=o?o.items.map(x=>({...x})):[null];
+  upd();$("sheet").scrollTop=0;$("shade").classList.add("on");$("sheet").classList.add("on");
+}
+function closeSheet(){$("shade").classList.remove("on");$("sheet").classList.remove("on");document.activeElement&&document.activeElement.blur()}
+$("add").onclick=()=>openSheet();
+$("shade").onclick=closeSheet;
+$("name").oninput=upd;
+document.querySelector(".mini").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const n=Math.min(10,Math.max(1,its.length+ +b.dataset.c));while(its.length<n)its.push(null);its.length=n;upd()};
+$("date").oninput=()=>{const v=$("date").value;if(v){const d=Math.round((new Date(v+"T00:00")-new Date(new Date().toDateString()))/864e5);urg=d<=1?3:d<=3?2:d<=6?1:0}upd()};
+$("items").onclick=e=>{const b=e.target.closest("[data-t]");if(b)openPick(+b.dataset.t)};
+$("seg").onclick=e=>{const b=e.target.closest("button");if(b){urg=+b.dataset.i;upd()}};
+$("ok").onclick=()=>{
+  const o={name:$("name").value.trim(),items:its.map(x=>({...x})),urg,date:$("date").value};
+  if(editId){Object.assign(orders.find(a=>a.id===editId),o)}else orders.push({...o,id:Date.now(),done:false});
+  save();closeSheet();render();
+};
+
+/* ---- selector de arreglo (3 pasos) ---- */
+function openPick(t){pk={st:0,t};prn();$("shade2").classList.add("on");$("pick").classList.add("on");$("pick").scrollTop=0}
+function closePick(){$("shade2").classList.remove("on");$("pick").classList.remove("on")}
+function choose(label,base){
+  if(CATS[pk.c][0]==="Cambio de cierre"){pk.pend={label,base};pk.st=3;prn();$("pick").scrollTop=0;return}
+  its[pk.t]={label,base,cat:CATS[pk.c][0]};closePick();upd()}
+function fin(v){const p=pk.pend,add=CATS[pk.c][1][pk.i][0].includes("pantalón de tela")?500:1000;
+  its[pk.t]={label:p.label+(v?" · cierre del cliente":" · cierre nuestro (+"+fmt(add)+")"),base:p.base+(v?0:add),cat:"Cambio de cierre"};closePick();upd()}
+const hint=it=>it[1]==="f"?fmt(it[2]):it[1]==="d"?"desde "+fmt(it[2]):it[1]==="m"?fmt(it[2])+" /m":"según complejidad";
+const rows=a=>`<div class="grp">${a.map(r=>`<button class="r" data-k="${r[0]}"><span>${esc(r[1])}</span><span class="rp">${r[2]||""}</span><span class="ch">${r[3]===0?"":"›"}</span></button>`).join("")}</div>`;
+const stepper=(v,id)=>`<label>Precio a elección</label><div class="stp"><button class="s" data-s="-500">−</button><input id="${id}" type="number" inputmode="numeric" step="500" value="${v}"><button class="s" data-s="500">+</button></div><button class="use" data-use="1">Usar este precio</button>`;
+function prn(){
+  const b=$("pbody"),c=CATS[pk.c],it=pk.i!=null?c[1][pk.i]:null;
+  $("back").style.visibility=pk.st?"visible":"hidden";
+  if(pk.st===0){$("ptl").textContent="Tipo de arreglo";b.innerHTML=rows(CATS.map((x,i)=>[i,x[0],"",1]))}
+  else if(pk.st===1){$("ptl").textContent=c[0];b.innerHTML=rows(c[1].map((x,i)=>[i,x[0],hint(x),x[1]==="f"?0:1]))}
+  else if(pk.st===3){const add=it[0].includes("pantalón de tela")?500:1000;$("ptl").textContent="El cliente trajo el cierre";b.innerHTML=`<label>${esc(pk.pend.label)}</label>`+rows([[1,"Sí, lo trajo","precio normal",0],[0,"No, lo pongo yo","+"+fmt(add),0]])}
+  else if(it[1]==="c"){$("ptl").textContent=it[0];b.innerHTML="<label>Complejidad</label>"+rows(it[2].map((l,i)=>[i,l[0],fmt(l[1]),0]))+stepper(it[2][0][1],"cp")}
+  else if(it[1]==="d"){$("ptl").textContent=it[0];b.innerHTML="<label>Precio desde</label>"+rows([0,500,1000,1500,2000,3000].map(n=>[it[2]+n,fmt(it[2]+n)+(n?"":" (base)"),"",0]))+stepper(it[2],"cp")}
+  else{$("ptl").textContent=it[0];b.innerHTML=`<label>Metros lineales</label><div class="stp"><button class="s" data-s="-0.5">−</button><input id="cp" type="number" inputmode="decimal" step="0.5" min="0.5" value="1"><button class="s" data-s="0.5">+</button></div><div class="row"><div class="tot"><small>${fmt(it[2])} por metro</small><b id="mt">${fmt(it[2])}</b></div></div><button class="use" data-use="m">Usar</button>`}
+}
+function pickItem(i){
+  const it=CATS[pk.c][1][i];pk.i=i;
+  if(it[1]==="f")return choose(it[0],it[2]);
+  pk.st=2;prn();$("pick").scrollTop=0;
+}
+$("shade2").onclick=closePick;
+$("back").onclick=()=>{const c=CATS[pk.c][1];if(pk.st===3)pk.st=c[pk.i][1]==="f"?(c.length===1?0:1):2;else if(pk.st===2){pk.i=null;pk.st=c.length===1?0:1}else pk.st=0;prn()};
+$("pbody").onclick=e=>{
+  const it=pk.i!=null?CATS[pk.c][1][pk.i]:null,r=e.target.closest("[data-k]"),s=e.target.closest("[data-s]"),u=e.target.closest("[data-use]");
+  if(r){const v=+r.dataset.k;
+    if(pk.st===0){pk.c=v;if(CATS[v][1].length===1)pickItem(0);else{pk.st=1;prn();$("pick").scrollTop=0}}
+    else if(pk.st===1)pickItem(v);
+    else if(pk.st===3)fin(v);
+    else if(it[1]==="c")choose(it[0]+" · "+it[2][v][0],it[2][v][1]);
+    else choose(it[0],v)}
+  if(s){const f=$("cp");f.value=Math.max(0,+f.value+ +s.dataset.s);f.oninput&&f.oninput()}
+  if(u){const v=+$("cp").value;if(!(v>0))return;
+    if(u.dataset.use==="m")choose(it[0]+" · "+v+" m",Math.round(v*it[2]));
+    else choose(it[0],Math.round(v))}
+};
+document.addEventListener("input",e=>{if(e.target.id==="cp"&&$("mt")){const it=CATS[pk.c][1][pk.i];$("mt").textContent=fmt(Math.round((+e.target.value||0)*it[2]))}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-s]")&&$("mt")){const it=CATS[pk.c][1][pk.i];$("mt").textContent=fmt(Math.round((+$("cp").value||0)*it[2]))}});
+
+function render(){purge();
+  const act=orders.filter(o=>!o.done).sort((a,b)=>(a.date||"9")<(b.date||"9")?-1:1);
+  const dn=orders.filter(o=>o.done);
+  const cnt={};act.forEach(o=>{if(o.date)cnt[o.date]=(cnt[o.date]||0)+1});
+  const card=o=>{
+    const n=cnt[o.date],t=T(o.items,o.urg).tot,rest=o.paid?0:Math.max(0,t-(o.abono||0));
+    return `<div class="card ${o.done?"done":""}" data-id="${o.id}"><div class="dot" style="background:${URG[o.urg][1]}"></div>
+    <div class="info"><div class="nm">${esc(o.name)}</div><div class="dt">${o.items.map(x=>esc(x.label)).join("<br>")}</div>
+    <div class="meta">${o.items.length>1?`<span class="chip">${o.items.length} prendas</span>`:""}${o.paid?'<span class="chip" style="color:var(--green)">Pagado ✓</span>':o.abono?'<span class="chip" style="color:var(--blue)">Abonó '+fmt(o.abono)+'</span>':""}<span class="chip">📅 ${fd(o.date)}</span><span class="chip" style="color:${URG[o.urg][1]}">${URG[o.urg][0]}</span>${!o.done&&n>=3?`<span class="chip warn">⚠ ${n} entregas ese día</span>`:""}</div></div>
+    <div class="price">${fmt(rest)}${rest!==t?`<small>de ${fmt(t)}</small>`:""}</div>
+    <div class="more"><button data-m="${o.id}" aria-label="Opciones">•••</button>${menuId===o.id?`<div class="menu"><button data-a="done" data-id="${o.id}">${o.done?"Reabrir":"Terminado"}</button><button data-a="paid" data-id="${o.id}">${o.paid?"Quitar pagado":"Pagado"}</button><button data-a="abono" data-id="${o.id}">Abonado</button><button data-a="edit" data-id="${o.id}">Editar</button><button data-a="del" data-id="${o.id}" style="color:var(--red)">${delId===o.id?"¿Confirmar eliminar?":"Eliminar"}</button></div>`:""}</div></div>`};
+  $("list").innerHTML=act.map(card).join("")+(dn.length?`<div class="sec">Terminados</div>`+dn.map(card).join(""):"");
+  const has=orders.length>0;
+  $("add").classList.toggle("fab",has);
+  $("empty").style.opacity=has?0:1;
+  const tot=act.reduce((s,o)=>s+(o.paid?0:Math.max(0,T(o.items,o.urg).tot-(o.abono||0))),0);
+  $("sub").textContent=act.length?`${act.length} pendiente${act.length>1?"s":""} · ${fmt(tot)} por cobrar`:(has?"Todo al día 🎉":"");
+}
+let delId=null;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+function show3(id){["prev","abono","nsheet","inst"].forEach(i=>$(i).classList.toggle("on",i===id));$("shade3").classList.add("on")}
+function closeS3(){["prev","abono","nsheet","inst"].forEach(i=>$(i).classList.remove("on"));$("shade3").classList.remove("on");document.activeElement&&document.activeElement.blur()}
+$("shade3").onclick=closeS3;
+$("prev").onclick=e=>{if(e.target.closest("[data-close]"))closeS3()};
+function openPrev(id){
+  const o=orders.find(x=>x.id===id);if(!o)return;
+  const t=T(o.items,o.urg),rest=o.paid?0:Math.max(0,t.tot-(o.abono||0)),nm=URG[o.urg][0].toLowerCase();
+  const ln=(x,y,c)=>`<div class="pl2 ${c||""}"><span>${x}</span><span>${y}</span></div>`;
+  $("pv").innerHTML=`<h2 style="text-align:center">${esc(o.name)}</h2><div class="meta" style="justify-content:center;margin-bottom:14px"><span class="chip">📅 ${fd(o.date)}</span><span class="chip" style="color:${URG[o.urg][1]}">Urgencia ${nm}</span><span class="chip">${o.done?"Terminado":"En proceso"}</span>${o.paid?'<span class="chip" style="color:var(--green)">Pagado ✓</span>':""}</div>
+  <div class="grp" style="padding:6px 16px">${o.items.map((x,i)=>ln((i+1)+". "+esc(x.label),fmt(x.base))).join("")}${ln("Subtotal",fmt(t.sub),"mut")}${t.disc?ln("Descuento 5% bastas","−"+fmt(t.disc),"mut"):""}${t.extra?ln("Urgencia "+nm+(o.urg===3?" (+30%)":" (+15%)"),"+"+fmt(t.extra),"mut"):""}${ln("Total",fmt(t.tot),"bold")}${o.abono?ln("Abonado","−"+fmt(o.abono),"mut"):""}${ln(o.paid?"Pagado":"Por pagar",fmt(rest),"bold")}</div>`;
+  show3("prev");$("prev").scrollTop=0;
+}
+let abId=null;
+function openAbono(o){abId=o.id;const t=T(o.items,o.urg).tot;$("abinfo").textContent=`Total ${fmt(t)} · Abonado ${fmt(o.abono||0)} · Resta ${fmt(Math.max(0,t-(o.abono||0)))}`;$("abv").value="";show3("abono")}
+$("abok").onclick=()=>{const o=orders.find(x=>x.id===abId),v=Math.round(+$("abv").value),t=T(o.items,o.urg).tot;if(!(v>0))return;o.abono=Math.min((o.abono||0)+v,t);if(o.abono>=t){o.paid=true;o.paidAt=Date.now()}save();closeS3();render()};
+
+let notes=[],nId=null;try{notes=JSON.parse(localStorage.getItem("notas")||"[]")}catch(e){}
+const saveN=()=>{try{localStorage.setItem("notas",JSON.stringify(notes))}catch(e){}};
+function renderN(){
+  $("nlist").innerHTML=notes.map(n=>`<div class="ncard" data-n="${n.id}"><div class="info"><div class="nt">${esc(n.text)}</div><div class="dt">${n.when}</div></div><button class="x" data-nd="${n.id}" aria-label="Borrar">✕</button></div>`).join("");
+  $("nadd").classList.toggle("fab",notes.length>0);$("nempty").style.opacity=notes.length?0:1;
+}
+$("nbtn").onclick=()=>$("notes").classList.add("on");
+$("nback").onclick=()=>$("notes").classList.remove("on");
+$("nadd").onclick=()=>{nId=null;$("ntx").value="";$("nok").disabled=true;show3("nsheet")};
+$("ntx").oninput=()=>{$("nok").disabled=!$("ntx").value.trim()};
+$("nok").onclick=()=>{const t=$("ntx").value.trim();if(!t)return;if(nId)notes.find(n=>n.id===nId).text=t;else notes.unshift({id:Date.now(),text:t,when:new Date().toLocaleDateString("es",{day:"numeric",month:"short"})});saveN();closeS3();renderN()};
+$("nlist").onclick=e=>{const d=e.target.closest("[data-nd]");if(d){notes=notes.filter(n=>n.id!==+d.dataset.nd);saveN();renderN();return}
+  const c=e.target.closest("[data-n]");if(c){const n=notes.find(x=>x.id===+c.dataset.n);nId=n.id;$("ntx").value=n.text;$("nok").disabled=false;show3("nsheet")}};
+
+let dip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e});
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,180,180);g.addColorStop(0,"#5ac8fa");g.addColorStop(1,"#0a84ff");x.fillStyle=g;x.fillRect(0,0,180,180);x.font="100px serif";x.textAlign="center";x.textBaseline="middle";x.fillText("🧵",90,98);const l=document.createElement("link");l.rel="apple-touch-icon";l.href=c.toDataURL("image/png");document.head.appendChild(l)}catch(e){}
+$("ibtn").onclick=()=>{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const steps=ios?["Abre este enlace en <b>Safari</b> (no dentro de la app de Claude).","Toca el botón <b>Compartir</b> (cuadrado con flecha ↑).","Desliza y elige <b>Agregar a pantalla de inicio</b>.","Toca <b>Agregar</b>. ¡Listo!"]:["Abre este enlace en <b>Chrome</b> (no dentro de la app de Claude).","Toca el menú <b>⋮</b> de arriba a la derecha.","Elige <b>Instalar y crear acceso directo</b> (en otras versiones: <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>). Si no aparece, prueba en <b>Compartir…</b> o abre el enlace en otro navegador, como Firefox.","Toca <b>Agregar</b>. ¡Listo!"];
+  $("inb").innerHTML=`<div class="grp" style="padding:4px 16px">${steps.map((t,i)=>`<div class="pl2"><span>${i+1}. ${t}</span></div>`).join("")}</div><p class="sub" style="margin:12px 4px">Tus pedidos y notas se guardan en este dispositivo.</p>`;
+  $("instbtn").style.display=dip?"block":"none";
+  show3("inst");
+};
+$("instbtn").onclick=async()=>{if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;closeS3()}};
+$("inst").onclick=e=>{if(e.target.closest("[data-close]"))closeS3()};
+document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-m]"),a=e.target.closest("[data-a]");
+  if(a){const o=orders.find(x=>x.id===+a.dataset.id),k=a.dataset.a;if(k==="del"&&delId!==o.id){delId=o.id;render();return}menuId=null;delId=null;
+    if(k==="del"){orders=orders.filter(x=>x.id!==o.id);save();render()}
+    else if(k==="done"){o.done=!o.done;save();render()}
+    else if(k==="paid"){o.paid=!o.paid;o.paidAt=o.paid?Date.now():null;save();render()}
+    else if(k==="abono"){render();openAbono(o)}
+    else{render();openSheet(o)}
+    return}
+  if(m){const id=+m.dataset.m;menuId=menuId===id?null:id;delId=null;render();return}
+  if(menuId!==null){menuId=null;delId=null;render();return}
+  const c=e.target.closest(".card");
+  if(c&&c.dataset.id)openPrev(+c.dataset.id);
+});
+renderN();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+render();
+</script>
+</body>
+</html>
